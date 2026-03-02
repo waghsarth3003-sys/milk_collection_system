@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>User Dashboard - Dairy System</title>
+
+<style>
+
+body{
+margin:0;
+font-family:Arial;
+background:linear-gradient(rgba(220,255,220,0.9), rgba(220,255,220,0.9));
+}
+
+header{
+background:#4CAF50;
+color:white;
+padding:15px;
+text-align:center;
+font-size:22px;
+}
+
+.container{
+width:90%;
+max-width:900px;
+margin:auto;
+margin-top:20px;
+}
+
+.card{
+background:white;
+padding:20px;
+border-radius:10px;
+margin-bottom:20px;
+box-shadow:0 4px 8px rgba(0,0,0,0.1);
+}
+
+table{
+width:100%;
+border-collapse:collapse;
+}
+
+th,td{
+padding:10px;
+border:1px solid #ddd;
+text-align:center;
+}
+
+th{
+background:#C8E6C9;
+}
+
+button{
+padding:10px;
+background:#4CAF50;
+color:white;
+border:none;
+border-radius:5px;
+cursor:pointer;
+}
+
+button:hover{
+background:#388E3C;
+}
+
+.logout{
+float:right;
+background:red;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<header>
+Welcome, {{ username }}
+<a href="/logout"><button class="logout">Logout</button></a>
+</header>
+
+<div class="container">
+
+<div class="card">
+<h3>Your Milk Summary</h3>
+
+<p><b>Today Milk:</b> {{ today }} Liters</p>
+<p><b>Weekly Milk:</b> {{ week }} Liters</p>
+<p><b>Monthly Milk:</b> {{ month }} Liters</p>
+<p><b>Total Amount:</b> ₹ {{ amount }}</p>
+
+</div>
+
+<div class="card">
+
+<h3>Your Milk History</h3>
+
+<table>
+
+<tr>
+<th>Date</th>
+<th>Liters</th>
+<th>Amount ₹</th>
+</tr>
+
+{% for row in records %}
+
+<tr>
+<td>{{ row[0] }}</td>
+<td>{{ row[1] }}</td>
+<td>{{ row[2] }}</td>
+</tr>
+
+{% endfor %}
+
+</table>
+
+</div>
+
+</div>
+
+</body>
+</html>

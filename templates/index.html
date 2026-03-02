@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Dairy Milk Collection Dashboard</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<style>
+
+body{
+    background:#f4f6f9;
+}
+
+.sidebar{
+    height:100vh;
+    background:#198754;
+    color:white;
+    padding:20px;
+}
+
+.sidebar button{
+    width:100%;
+    margin-bottom:10px;
+}
+
+.card{
+    margin-bottom:20px;
+}
+
+.hidden{
+    display:none;
+}
+
+</style>
+
+</head>
+<body>
+
+<div class="container-fluid">
+
+<div class="row">
+
+<!-- Sidebar -->
+<div class="col-md-2 sidebar">
+
+<h4>Dairy System</h4>
+
+<button class="btn btn-light" onclick="showSection('dashboard')">Dashboard</button>
+
+<button class="btn btn-light" onclick="showSection('farmers')">Farmers</button>
+
+<button class="btn btn-light" onclick="showSection('milk')">Milk Entry</button>
+
+<button class="btn btn-light" onclick="showSection('daily')">Daily Report</button>
+
+<button class="btn btn-light" onclick="showSection('monthly')">Monthly Report</button>
+
+</div>
+
+
+<!-- Main -->
+<div class="col-md-10 p-4">
+
+
+<!-- Dashboard -->
+<div id="dashboard">
+
+<h3>Dashboard</h3>
+
+<div class="row">
+
+<div class="col-md-4">
+<div class="card p-3">
+<h5>Total Farmers</h5>
+<h2 id="totalFarmers">0</h2>
+</div>
+</div>
+
+<div class="col-md-4">
+<div class="card p-3">
+<h5>Today Milk</h5>
+<h2 id="todayMilk">0</h2>
+</div>
+</div>
+
+<div class="col-md-4">
+<div class="card p-3">
+<h5>Today Amount</h5>
+<h2 id="todayAmount">0</h2>
+</div>
+</div>
+
+</div>
+
+</div>
+
+
+<!-- Farmers -->
+<div id="farmers" class="hidden">
+
+<h3>Farmer Management</h3>
+
+<div class="card p-3">
+
+<input id="fid" placeholder="Farmer ID" class="form-control mb-2">
+
+<input id="fname" placeholder="Name" class="form-control mb-2">
+
+<input id="fphone" placeholder="Phone" class="form-control mb-2">
+
+<input id="faddress" placeholder="Address" class="form-control mb-2">
+
+<button onclick="addFarmer()" class="btn btn-success">Add Farmer</button>
+
+</div>
+
+
+<table class="table">
+
+<thead>
+<tr>
+<th>ID</th>
+<th>Name</th>
+<th>Phone</th>
+<th>Action</th>
+</tr>
+</thead>
+
+<tbody id="farmerTable"></tbody>
+
+</table>
+
+</div>
+
+
+
+<!-- Milk Entry -->
+<div id="milk" class="hidden">
+
+<h3>Milk Entry</h3>
+
+<div class="card p-3">
+
+<input id="mfarmer" placeholder="Farmer ID" class="form-control mb-2">
+
+<input id="mliters" placeholder="Liters" class="form-control mb-2">
+
+<input id="mfat" placeholder="Fat" class="form-control mb-2">
+
+<input id="msnf" placeholder="SNF" class="form-control mb-2">
+
+<input id="mrate" placeholder="Rate" class="form-control mb-2">
+
+<select id="mshift" class="form-control mb-2">
+<option>Morning</option>
+<option>Evening</option>
+</select>
+
+<button onclick="addMilk()" class="btn btn-primary">Add Milk</button>
+
+</div>
+
+</div>
+
+
+
+<!-- Daily -->
+<div id="daily" class="hidden">
+
+<h3>Daily Report</h3>
+
+<button onclick="loadDaily()" class="btn btn-info mb-2">Refresh</button>
+
+<table class="table">
+
+<thead>
+<tr>
+<th>Name</th>
+<th>Liters</th>
+<th>Amount</th>
+<th>Shift</th>
+</tr>
+</thead>
+
+<tbody id="dailyTable"></tbody>
+
+</table>
+
+</div>
+
+
+
+<!-- Monthly -->
+<div id="monthly" class="hidden">
+
+<h3>Monthly Report</h3>
+
+<button onclick="loadMonthly()" class="btn btn-warning mb-2">Refresh</button>
+
+<table class="table">
+
+<thead>
+<tr>
+<th>Name</th>
+<th>Total Liters</th>
+<th>Total Amount</th>
+</tr>
+</thead>
+
+<tbody id="monthlyTable"></tbody>
+
+</table>
+
+</div>
+
+
+</div>
+
+</div>
+
+</div>
+
+
+
+<script>
+
+const API="http://127.0.0.1:5000/api";
+
+
+function showSection(section){
+
+document.querySelectorAll("#dashboard,#farmers,#milk,#daily,#monthly")
+.forEach(div=>div.classList.add("hidden"));
+
+document.getElementById(section).classList.remove("hidden");
+
+}
+
+
+function loadDashboard(){
+
+fetch(API+"/dashboard")
+
+.then(res=>res.json())
+
+.then(data=>{
+
+totalFarmers.innerText=data.total_farmers;
+todayMilk.innerText=data.today_milk;
+todayAmount.innerText=data.today_amount;
+
+});
+
+}
+
+
+function addFarmer(){
+
+fetch(API+"/add_farmer",{
+
+method:"POST",
+
+headers:{"Content-Type":"application/json"},
+
+body:JSON.stringify({
+
+farmer_id:fid.value,
+name:fname.value,
+phone:fphone.value,
+address:faddress.value
+
+})
+
+})
+
+.then(res=>res.json())
+
+.then(data=>{
+
+alert(data.message);
+
+loadFarmers();
+
+});
+
+}
+
+
+function loadFarmers(){
+
+fetch(API+"/get_farmers")
+
+.then(res=>res.json())
+
+.then(data=>{
+
+farmerTable.innerHTML="";
+
+data.forEach(f=>{
+
+farmerTable.innerHTML+=`
+
+<tr>
+
+<td>${f.farmer_id}</td>
+<td>${f.name}</td>
+<td>${f.phone}</td>
+
+<td>
+<button onclick="deleteFarmer('${f.farmer_id}')" class="btn btn-danger btn-sm">Delete</button>
+</td>
+
+</tr>
+
+`;
+
+});
+
+});
+
+}
+
+
+function deleteFarmer(id){
+
+fetch(API+"/delete_farmer/"+id,{
+
+method:"DELETE"
+
+})
+
+.then(res=>res.json())
+
+.then(data=>{
+
+alert(data.message);
+
+loadFarmers();
+
+});
+
+}
+
+
+function addMilk(){
+
+fetch(API+"/add_milk",{
+
+method:"POST",
+
+headers:{"Content-Type":"application/json"},
+
+body:JSON.stringify({
+
+farmer_id:mfarmer.value,
+liters:parseFloat(mliters.value),
+fat:parseFloat(mfat.value),
+snf:parseFloat(msnf.value),
+rate:parseFloat(mrate.value),
+shift:mshift.value
+
+})
+
+})
+
+.then(res=>res.json())
+
+.then(data=>alert(data.message));
+
+}
+
+
+function loadDaily(){
+
+fetch(API+"/daily_records")
+
+.then(res=>res.json())
+
+.then(data=>{
+
+dailyTable.innerHTML="";
+
+data.forEach(d=>{
+
+dailyTable.innerHTML+=`
+
+<tr>
+<td>${d.name}</td>
+<td>${d.liters}</td>
+<td>${d.amount}</td>
+<td>${d.shift}</td>
+</tr>
+
+`;
+
+});
+
+});
+
+}
+
+
+function loadMonthly(){
+
+fetch(API+"/monthly_report")
+
+.then(res=>res.json())
+
+.then(data=>{
+
+monthlyTable.innerHTML="";
+
+data.forEach(d=>{
+
+monthlyTable.innerHTML+=`
+
+<tr>
+<td>${d.name}</td>
+<td>${d.total_liters}</td>
+<td>${d.total_amount}</td>
+</tr>
+
+`;
+
+});
+
+});
+
+}
+
+
+loadDashboard();
+loadFarmers();
+
+</script>
+
+</body>
+</html>

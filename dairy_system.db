@@ -1,0 +1,24 @@
+CREATE DATABASE dairy_system;
+
+USE dairy_system;
+
+CREATE TABLE farmers (
+    farmer_id VARCHAR(20) PRIMARY KEY,
+    name VARCHAR(100),
+    phone VARCHAR(20),
+    address VARCHAR(200)
+);
+
+CREATE TABLE milk_entries (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    farmer_id VARCHAR(20),
+    liters FLOAT,
+    fat FLOAT,
+    snf FLOAT,
+    rate FLOAT,
+    amount FLOAT,
+    shift VARCHAR(10),
+    entry_date DATE,
+    FOREIGN KEY (farmer_id) REFERENCES farmers(farmer_id)
+);
+

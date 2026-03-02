@@ -1,0 +1,353 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Milk Collection System</title>
+
+<style>
+
+body{
+    font-family: Arial, sans-serif;
+    margin:0;
+    padding:0;
+    background: linear-gradient(135deg,#667eea,#764ba2);
+    color:white;
+}
+
+header{
+    background:#222;
+    padding:15px;
+    text-align:center;
+    font-size:24px;
+}
+
+.container{
+    background:white;
+    color:black;
+    margin:20px auto;
+    padding:20px;
+    width:90%;
+    border-radius:10px;
+    box-shadow:0px 0px 10px gray;
+}
+
+button{
+    padding:10px 15px;
+    margin:5px;
+    border:none;
+    border-radius:5px;
+    cursor:pointer;
+    background:#667eea;
+    color:white;
+}
+
+button:hover{
+    background:#764ba2;
+}
+
+input{
+    padding:10px;
+    margin:5px;
+    width:200px;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:15px;
+}
+
+th{
+    background:#667eea;
+    color:white;
+}
+
+th,td{
+    padding:10px;
+    border:1px solid gray;
+    text-align:center;
+}
+
+.hidden{
+    display:none;
+}
+
+.section-title{
+    margin-top:20px;
+    font-size:20px;
+}
+
+</style>
+
+</head>
+<body>
+
+<header>
+Milk Collection System
+</header>
+
+<!-- LOGIN -->
+<div class="container" id="loginDiv">
+
+<h2>Login</h2>
+
+<input type="password" id="password" placeholder="Enter Admin Password">
+<br>
+<button onclick="login()">Login</button>
+
+</div>
+
+
+<!-- ADMIN PANEL -->
+<div class="container hidden" id="adminDiv">
+
+<h2>Admin Panel</h2>
+
+<div class="section-title">Register Farmer</div>
+
+<input id="fname" placeholder="Farmer Name">
+<input id="phone" placeholder="Phone (ID)">
+<input id="address" placeholder="Address">
+
+<br>
+
+<button onclick="addFarmer()">Add Farmer</button>
+
+
+<div class="section-title">Milk Entry</div>
+
+<input id="fid" placeholder="Farmer Phone (ID)">
+<input id="liters" placeholder="Liters">
+<input id="fat" placeholder="Fat">
+<input id="snf" placeholder="SNF">
+<input id="rate" placeholder="Rate">
+<input id="shift" placeholder="Shift (Morning/Evening)">
+
+<br>
+
+<button onclick="addMilk()">Add Milk</button>
+
+<hr>
+
+<button onclick="showAll()">View All</button>
+<button onclick="showDaily()">Daily</button>
+<button onclick="showWeekly()">Weekly</button>
+<button onclick="showMonthly()">Monthly</button>
+<button onclick="exportCSV()">Export CSV</button>
+
+</div>
+
+
+<!-- USER PANEL -->
+<div class="container hidden" id="userDiv">
+
+<h2>User Dashboard</h2>
+
+<button onclick="showAll()">View Records</button>
+<button onclick="showDaily()">Daily</button>
+<button onclick="showWeekly()">Weekly</button>
+<button onclick="showMonthly()">Monthly</button>
+<button onclick="exportCSV()">Export CSV</button>
+
+</div>
+
+
+<!-- TABLE -->
+<div class="container hidden" id="tableDiv">
+
+<h2>Records</h2>
+
+<table>
+
+<thead>
+<tr>
+<th>Name</th>
+<th>Phone</th>
+<th>Liters</th>
+<th>Amount</th>
+<th>Date</th>
+<th>Shift</th>
+</tr>
+</thead>
+
+<tbody id="data"></tbody>
+
+</table>
+
+</div>
+
+
+<script>
+
+// LOGIN
+function login(){
+
+fetch("/api/login",{
+
+method:"POST",
+
+headers:{
+"Content-Type":"application/json"
+},
+
+body:JSON.stringify({
+password:document.getElementById("password").value
+})
+
+})
+.then(res=>res.json())
+.then(result=>{
+
+document.getElementById("loginDiv").classList.add("hidden")
+
+if(result.role=="admin"){
+document.getElementById("adminDiv").classList.remove("hidden")
+}
+else{
+document.getElementById("userDiv").classList.remove("hidden")
+}
+
+})
+
+}
+
+
+// ADD FARMER
+function addFarmer(){
+
+fetch("/api/add_farmer",{
+
+method:"POST",
+
+headers:{
+"Content-Type":"application/json"
+},
+
+body:JSON.stringify({
+
+name:fname.value,
+phone:phone.value,
+address:address.value
+
+})
+
+})
+.then(res=>res.json())
+.then(()=>alert("Farmer Added Successfully"))
+
+}
+
+
+// ADD MILK
+function addMilk(){
+
+fetch("/api/add_milk",{
+
+method:"POST",
+
+headers:{
+"Content-Type":"application/json"
+},
+
+body:JSON.stringify({
+
+farmer_id:fid.value,
+liters:liters.value,
+fat:fat.value,
+snf:snf.value,
+rate:rate.value,
+shift:shift.value
+
+})
+
+})
+.then(res=>res.json())
+.then(()=>alert("Milk Entry Added"))
+
+}
+
+
+// SHOW DATA
+function showData(data){
+
+document.getElementById("tableDiv").classList.remove("hidden")
+
+let table = document.getElementById("data")
+
+table.innerHTML=""
+
+data.forEach(row=>{
+
+table.innerHTML+=`
+
+<tr>
+
+<td>${row.name}</td>
+<td>${row.phone || row.farmer_id}</td>
+<td>${row.liters || ""}</td>
+<td>${row.amount || ""}</td>
+<td>${row.entry_date || ""}</td>
+<td>${row.shift || ""}</td>
+
+</tr>
+
+`
+
+})
+
+}
+
+
+// ALL RECORDS
+function showAll(){
+
+fetch("/api/all_records")
+.then(res=>res.json())
+.then(showData)
+
+}
+
+
+// DAILY
+function showDaily(){
+
+fetch("/api/daily")
+.then(res=>res.json())
+.then(showData)
+
+}
+
+
+// WEEKLY
+function showWeekly(){
+
+fetch("/api/weekly")
+.then(res=>res.json())
+.then(showData)
+
+}
+
+
+// MONTHLY
+function showMonthly(){
+
+fetch("/api/monthly")
+.then(res=>res.json())
+.then(showData)
+
+}
+
+
+// EXPORT CSV
+function exportCSV(){
+
+window.location="/api/export_csv"
+
+}
+
+</script>
+
+</body>
+</html>
+
